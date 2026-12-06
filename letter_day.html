@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Letter Writing Day 💌</title>
+<style>
+  html, body { margin:0; height:100%; background:#1b1830; display:flex; align-items:center; justify-content:center; font-family:"Segoe UI", Arial, sans-serif; overflow:hidden; }
+  #stage { position:relative; width:min(100vw,56.25vh); height:min(100vh,177.78vw); max-width:360px; max-height:640px; aspect-ratio:9/16; border-radius:18px; overflow:hidden; box-shadow:0 10px 40px rgba(0,0,0,.5); }
+  svg.scene { position:absolute; inset:0; width:100%; height:100%; }
+  .title { position:absolute; top:14px; left:0; right:0; text-align:center; color:#ffe066; font-weight:700; font-size:16px; text-shadow:0 2px 6px #0008; z-index:5; pointer-events:none; }
+  .hint { position:absolute; bottom:10px; width:100%; text-align:center; color:#fff; font-size:12px; opacity:.8; z-index:5; pointer-events:none; }
+
+  .breathe { transform-box:fill-box; transform-origin:50% 100%; animation:breathe 3.2s ease-in-out infinite; }
+  .breathe.b2 { animation-delay:-1.6s; }
+  @keyframes breathe { 0%,100% { transform:scaleY(1); } 50% { transform:scaleY(1.018); } }
+
+  .eye { transform-box:fill-box; transform-origin:center; animation:blink 4.5s infinite; }
+  .eye.b2 { animation-delay:.08s; }
+  @keyframes blink { 0%,94%,100% { transform:scaleY(1); } 96.5% { transform:scaleY(.1); } }
+
+  .hair { transform-box:fill-box; transform-origin:50% 0%; animation:sway 4s ease-in-out infinite; }
+  .hair.b2 { animation-delay:-2s; }
+  @keyframes sway { 0%,100% { transform:rotate(-1.5deg); } 50% { transform:rotate(1.5deg); } }
+
+  .offer { animation:offer 3s ease-in-out infinite; }
+  @keyframes offer { 0%,100% { transform:translate(0,0); } 50% { transform:translate(-3px,-3px); } }
+
+  .flock-glide { animation:glide linear infinite; }
+  @keyframes glide { from { transform:translateX(-80px); } to { transform:translateX(440px); } }
+  .bobbing { animation:bob .6s ease-in-out infinite alternate; }
+  @keyframes bob { from { transform:translateY(0); } to { transform:translateY(-3px); } }
+  .wing { transform-box:fill-box; transform-origin:0% 100%; animation:flap .32s ease-in-out infinite alternate; }
+  .wing.r { transform-origin:100% 100%; animation-delay:.05s; }
+  @keyframes flap { from { transform:rotate(-35deg); } to { transform:rotate(25deg); } }
+
+  .heart { opacity:0; animation:rise 3s ease-out forwards; }
+  @keyframes rise { 0% { transform:translateY(0); opacity:0; } 15% { opacity:1; } 100% { transform:translateY(-130px); opacity:0; } }
+
+  .spark { position:absolute; width:6px; height:6px; border-radius:50%; pointer-events:none; }
+  @keyframes burst { from { transform:translate(0,0) scale(1); opacity:1; } to { transform:translate(var(--dx), var(--dy)) scale(.2); opacity:0; } }
+
+  .bf { animation:bfFly 9s ease-in-out infinite; }
+  @keyframes bfFly { 0% { transform:translate(60px,250px); } 50% { transform:translate(150px,210px); } 100% { transform:translate(60px,250px); } }
+  .bf-body { animation:bfBob .8s ease-in-out infinite alternate; }
+  @keyframes bfBob { from { transform:translateY(0); } to { transform:translateY(-4px); } }
+  .bf-l { transform-box:fill-box; transform-origin:100% 50%; animation:flapL .3s ease-in-out infinite alternate; }
+  .bf-r { transform-box:fill-box; transform-origin:0% 50%; animation:flapR .3s ease-in-out infinite alternate; }
+  @keyframes flapL { from { transform:scaleX(1); } to { transform:scaleX(.2); } }
+  @keyframes flapR { from { transform:scaleX(1); } to { transform:scaleX(.2); } }
+
+  .confetti { position:absolute; width:8px; height:12px; top:-14px; border-radius:2px; pointer-events:none; animation:confFall linear forwards; }
+  @keyframes confFall { to { transform:translateY(700px) rotate(720deg); } }
+
+  .dinner-scene { position:absolute; inset:0; width:100%; height:100%; opacity:0; transition:opacity 2s ease, filter 2s ease; pointer-events:none; z-index:4; }
+  .dinner-scene.show { opacity:1; }
+  .flame { transform-box:fill-box; transform-origin:50% 100%; animation:flicker .18s infinite alternate; }
+  @keyframes flicker { from { transform:scale(1,1); } to { transform:scale(.9,1.08); } }
+  .glow { animation:glowPulse 2s ease-in-out infinite alternate; }
+  @keyframes glowPulse { from { opacity:.25; } to { opacity:.5; } }
+  svg.scene { transition:filter 2s ease; }
+  #stage.blur-on .scene, #stage.blur-on .dinner-scene { filter:blur(6px); }
+  #endText { position:absolute; left:0; right:0; bottom:70px; text-align:center; color:#fff; font-size:18px; font-weight:600; text-shadow:0 2px 8px #0009; opacity:0; transition:opacity 2s ease; z-index:6; pointer-events:none; }
+  #endText.show { opacity:1; }
+
+  #fx { position:absolute; inset:0; z-index:7; pointer-events:none; }
+  .rocket { position:absolute; width:3px; height:14px; border-radius:2px; background:#fff3c4; box-shadow:0 0 6px #fff3c4; pointer-events:none; animation:launch 1s ease-out forwards; }
+  @keyframes launch { from { transform:translateY(0); } to { transform:translateY(var(--h)); } }
+
+  #openBtn { position:absolute; bottom:42px; left:50%; transform:translateX(-50%); background:#ff6fa3; color:#fff; border:none; padding:10px 20px; border-radius:999px; font-size:15px; font-weight:600; box-shadow:0 6px 18px #0006; cursor:pointer; z-index:6; animation:pulse 1.6s infinite; }
+  #openBtn[hidden] { display:none; }
+  @keyframes pulse { 0%,100% { transform:translateX(-50%) scale(1); } 50% { transform:translateX(-50%) scale(1.06); } }
+
+  #letterCard { position:absolute; inset:0; background:rgba(20,10,30,.6); display:none; align-items:center; justify-content:center; z-index:10; padding:20px; box-sizing:border-box; }
+  #letterCard.show { display:flex; }
+  .paper { background:#fffdf6; color:#4a2a3a; border-radius:14px; padding:20px 18px; width:100%; max-height:85%; overflow:auto; box-sizing:border-box; box-shadow:0 10px 30px #0008; animation:unfold .5s ease-out; }
+  @keyframes unfold { from { transform:translateY(30px) scale(.96); opacity:0; } to { transform:none; opacity:1; } }
+  .paper h3 { margin:0 0 10px; color:#e0457b; font-size:18px; }
+  #letterText { white-space:pre-wrap; margin:0 0 14px; font-size:15px; line-height:1.6; min-height:120px; }
+  #closeBtn { background:#e0457b; color:#fff; border:none; padding:8px 16px; border-radius:999px; cursor:pointer; font-size:14px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="title">Happy Letter Writing Day 💌</div>
+
+  <svg class="scene" viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b3c88"/><stop offset=".45" stop-color="#e8717f"/><stop offset=".8" stop-color="#ffa86b"/><stop offset="1" stop-color="#ffd08a"/></linearGradient>
+      <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb08a"/><stop offset="1" stop-color="#b2557f"/></linearGradient>
+      <linearGradient id="grass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8be06a"/><stop offset="1" stop-color="#3fa84a"/></linearGradient>
+      <radialGradient id="skin" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#ffe2c8"/><stop offset="1" stop-color="#f1b996"/></radialGradient>
+      <linearGradient id="pinkTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9cc0"/><stop offset="1" stop-color="#e96395"/></linearGradient>
+      <linearGradient id="teal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#48c9bf"/><stop offset="1" stop-color="#1f8f88"/></linearGradient>
+      <linearGradient id="jeansB" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5d8fd6"/><stop offset="1" stop-color="#3a64ae"/></linearGradient>
+      <linearGradient id="jeansD" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3b4a6b"/><stop offset="1" stop-color="#26324d"/></linearGradient>
+      <linearGradient id="tulip" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb3cf"/><stop offset="1" stop-color="#e8457f"/></linearGradient>
+    </defs>
+
+    <!-- Sky, sun, castle -->
+    <rect width="360" height="640" fill="url(#sky)"/>
+    <circle cx="250" cy="312" r="44" fill="#ffc27a" opacity=".95"/>
+    <g transform="translate(236,262) scale(.5)">
+      <rect x="0" y="60" width="150" height="130" fill="#f7c6e0"/>
+      <rect x="-10" y="20" width="40" height="170" fill="#f7c6e0"/>
+      <rect x="120" y="20" width="40" height="170" fill="#f7c6e0"/>
+      <rect x="55" y="30" width="40" height="160" fill="#fbd8ea"/>
+      <polygon points="-10,20 10,-20 30,20" fill="#ff8fb8"/>
+      <polygon points="120,20 140,-20 160,20" fill="#ff8fb8"/>
+      <polygon points="55,30 75,-20 95,30" fill="#ff8fb8"/>
+      <rect x="62" y="120" width="26" height="70" rx="13" fill="#b05a8a"/>
+    </g>
+
+    <!-- Flock of small birds (added by script) -->
+    <g id="flock"></g>
+
+    <!-- Hills, sea, grass -->
+    <ellipse cx="60" cy="335" rx="110" ry="30" fill="#e9b7d9" opacity=".7"/>
+    <ellipse cx="300" cy="345" rx="120" ry="32" fill="#e9b7d9" opacity=".6"/>
+    <rect y="340" width="360" height="100" fill="url(#sea)"/>
+    <path d="M-40 362 Q 0 348 40 362 T 120 362 T 200 362 T 280 362 T 360 362 T 440 362 V 380 H -40 Z" fill="#a6e6ff" opacity=".6">
+      <animateTransform attributeName="transform" type="translate" values="-12 0;12 0;-12 0" dur="6s" repeatCount="indefinite"/>
+    </path>
+    <path d="M-40 398 Q 0 384 40 398 T 120 398 T 200 398 T 280 398 T 360 398 T 440 398 V 420 H -40 Z" fill="#c7f0ff" opacity=".45">
+      <animateTransform attributeName="transform" type="translate" values="12 0;-12 0;12 0" dur="8s" repeatCount="indefinite"/>
+    </path>
+    <path d="M0 448 Q 90 428 180 448 T 360 448 V 640 H 0 Z" fill="url(#grass)"/>
+    <g fill="#5cc25a" opacity=".85">
+      <path d="M18 610 l6 -30 l6 30 z"/><path d="M304 615 l6 -36 l6 36 z"/>
+      <path d="M62 626 l5 -26 l5 26 z"/><path d="M252 628 l5 -28 l5 28 z"/>
+    </g>
+    <circle cx="40" cy="528" r="5" fill="#ff6fa3"/><circle cx="322" cy="506" r="5" fill="#ffd166"/>
+    <circle cx="88" cy="580" r="4" fill="#fff"/><circle cx="282" cy="588" r="4" fill="#ff6fa3"/>
+
+    <!-- BOY: walks in from far away, then stands and offers tulip and letter -->
+    <g id="boy" transform="translate(320,302) scale(.3)">
+      <path d="M-22 352 Q -24 322 0 320 Q 24 322 22 352 L 20 362 Q 0 352 -20 362 Z" fill="#2b1d17"/>
+
+      <!-- walking legs: thigh + knee bend, swinging from the hips -->
+      <g id="walkLegs">
+        <g>
+          <animateTransform attributeName="transform" type="rotate" values="-26 -8 466;26 -8 466;-26 -8 466" dur=".9s" begin="0s" repeatCount="indefinite"/>
+          <path d="M-8 466 L -8 522" stroke="#2e3f63" stroke-width="17" stroke-linecap="round" fill="none"/>
+          <g>
+            <animateTransform attributeName="transform" type="rotate" values="18 -8 522;-6 -8 522;18 -8 522" dur=".9s" begin="0s" repeatCount="indefinite"/>
+            <path d="M-8 522 L -9 556" stroke="#2e3f63" stroke-width="15" stroke-linecap="round" fill="none"/>
+            <ellipse cx="-14" cy="561" rx="10" ry="4.5" fill="#222"/>
+          </g>
+        </g>
+        <g>
+          <animateTransform attributeName="transform" type="rotate" values="-26 10 466;26 10 466;-26 10 466" dur=".9s" begin="-0.45s" repeatCount="indefinite"/>
+          <path d="M10 466 L 10 522" stroke="#2e3f63" stroke-width="17" stroke-linecap="round" fill="none"/>
+          <g>
+            <animateTransform attributeName="transform" type="rotate" values="18 10 522;-6 10 522;18 10 522" dur=".9s" begin="-0.45s" repeatCount="indefinite"/>
+            <path d="M10 522 L 9 556" stroke="#2e3f63" stroke-width="15" stroke-linecap="round" fill="none"/>
+            <ellipse cx="4" cy="561" rx="10" ry="4.5" fill="#222"/>
+          </g>
+        </g>
+      </g>
+
+      <!-- standing legs, used once he arrives -->
+      <g id="restLegs" style="display:none">
+        <path d="M-8 466 L -8 556" stroke="#2e3f63" stroke-width="16" stroke-linecap="round" fill="none"/>
+        <ellipse cx="-14" cy="561" rx="10" ry="4.5" fill="#222"/>
+        <path d="M10 466 L 10 556" stroke="#2e3f63" stroke-width="16" stroke-linecap="round" fill="none"/>
+        <ellipse cx="4" cy="561" rx="10" ry="4.5" fill="#222"/>
+      </g>
+
+      <g class="breathe">
+        <path d="M-25 392 Q 0 382 25 392 L 23 468 Q 0 474 -23 468 Z" fill="url(#teal)"/>
+        <path d="M-9 384 L 0 398 L 9 384" fill="#fff" opacity=".9"/>
+        <path d="M-9 384 L 0 398 L 9 384" stroke="#1a766f" stroke-width="1.5" fill="none"/>
+        <!-- other hand raises a pink tulip -->
+        <path d="M24 398 Q 40 418 34 446" stroke="#1f8f88" stroke-width="11" fill="none" stroke-linecap="round"/>
+        <circle cx="34" cy="450" r="5.5" fill="#f1b996"/>
+        <g id="boyTulip" transform="translate(34,452) scale(1.1)">
+          <path d="M0 0 Q 2 -14 0 -30" stroke="#3c9a55" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+          <path d="M0 -6 Q -14 -14 -17 -32 Q -4 -22 0 -6 Z" fill="#4fb866"/>
+          <path d="M0 -10 Q 13 -18 15 -34 Q 4 -24 0 -10 Z" fill="#3aa35c"/>
+          <path d="M-11 -30 Q -12 -52 0 -57 Q 12 -52 11 -30 Q 0 -24 -11 -30 Z" fill="#ff8fb8"/>
+          <path d="M-11 -30 Q -14 -48 -4 -54 Q -2 -40 0 -30 Z" fill="#ff6fa3"/>
+          <path d="M11 -30 Q 14 -48 4 -54 Q 2 -40 0 -30 Z" fill="#ff6fa3"/>
+          <path d="M-6 -30 Q -7 -50 0 -59 Q 7 -50 6 -30 Q 0 -25 -6 -30 Z" fill="url(#tulip)"/>
+          <path d="M-3 -44 Q -4 -38 -2 -33" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".6" fill="none"/>
+        </g>
+      </g>
+
+      <!-- offering arm: watch on wrist, letter in hand -->
+      <g class="offer">
+        <path d="M-23 398 Q -42 418 -60 420" stroke="#1f8f88" stroke-width="11" fill="none" stroke-linecap="round">
+          <animate attributeName="d" begin="13s" dur=".8s" fill="freeze" to="M-23 398 Q -30 422 -24 440"/>
+        </path>
+        <circle cx="-60" cy="421" r="5.5" fill="#f1b996">
+          <animate attributeName="cx" begin="13s" dur=".8s" fill="freeze" to="-24"/>
+          <animate attributeName="cy" begin="13s" dur=".8s" fill="freeze" to="440"/>
+        </circle>
+        <g>
+          <animateTransform attributeName="transform" type="translate" values="0 0;36 19" begin="13s" dur=".8s" fill="freeze"/>
+          <rect x="-53" y="416" width="8" height="9" rx="2" fill="#2d2d2d"/>
+          <circle cx="-49" cy="420.5" r="2.6" fill="#bfe8ff"/>
+        </g>
+        <g id="boyLetter" transform="translate(-80,406) rotate(-8)">
+          <rect x="0" y="0" width="28" height="20" rx="2" fill="#fffdf6" stroke="#e8c8d8" stroke-width="1"/>
+          <path d="M0 0 L 14 11 L 28 0" stroke="#ff7aa8" stroke-width="1.5" fill="none"/>
+          <circle cx="14" cy="11" r="3" fill="#ff6fa3"/>
+        </g>
+      </g>
+
+      <rect x="-5" y="378" width="10" height="14" fill="#f1b996"/>
+      <g class="breathe b2">
+        <circle cx="0" cy="356" r="23" fill="url(#skin)"/>
+        <g class="hair">
+          <path d="M-24 352 Q -26 326 -4 324 Q 14 318 24 332 Q 26 344 24 352 Q 14 340 0 342 Q -12 342 -24 352 Z" fill="#2b1d17"/>
+        </g>
+        <ellipse class="eye" cx="-8" cy="357" rx="2.6" ry="3.2" fill="#2b1d17"/>
+        <ellipse class="eye b2" cx="8" cy="357" rx="2.6" ry="3.2" fill="#2b1d17"/>
+        <circle cx="-8" cy="355" r=".9" fill="#fff"/><circle cx="8" cy="355" r=".9" fill="#fff"/>
+        <path d="M-12 350 Q -8 347 -4 349" stroke="#2b1d17" stroke-width="1.4" fill="none"/>
+        <path d="M4 349 Q 8 347 12 350" stroke="#2b1d17" stroke-width="1.4" fill="none"/>
+        <ellipse cx="-14" cy="366" rx="3.5" ry="2.2" fill="#ff8fb0" opacity=".45"/>
+        <ellipse cx="14" cy="366" rx="3.5" ry="2.2" fill="#ff8fb0" opacity=".45"/>
+        <path d="M-5 370 Q 0 375 5 370" stroke="#8a4a3a" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      </g>
+    </g>
+
+    <!-- GIRL: stands on the left, hair clip, reaches out for the letter -->
+    <g transform="translate(130,0)">
+      <g class="hair"><path d="M-24 360 Q -30 318 0 314 Q 30 318 24 360 L 28 420 Q 0 432 -28 420 Z" fill="#2a1a2b"/></g>
+      <path d="M-9 468 L -12 560" stroke="#4a78bf" stroke-width="17" stroke-linecap="round" fill="none"/>
+      <path d="M9 468 L 12 560" stroke="#4a78bf" stroke-width="17" stroke-linecap="round" fill="none"/>
+      <ellipse cx="-16" cy="563" rx="10" ry="5" fill="#fff"/>
+      <ellipse cx="16" cy="563" rx="10" ry="5" fill="#fff"/>
+
+      <g class="breathe">
+        <path d="M-27 392 Q 0 382 27 392 L 24 468 Q 0 474 -24 468 Z" fill="url(#pinkTop)"/>
+        <path d="M-10 386 Q 0 398 10 386" stroke="#c94f7c" stroke-width="2" fill="none"/>
+        <path d="M-25 398 Q -36 430 -30 462" stroke="url(#pinkTop)" stroke-width="11" fill="none" stroke-linecap="round"/>
+        <circle cx="-30" cy="466" r="5.5" fill="#f1b996"/>
+        <!-- far arm reaches toward the boy -->
+        <path id="girlFarArm" d="M25 398 Q 36 432 30 462" stroke="#e96395" stroke-width="11" fill="none" stroke-linecap="round">
+          <animate attributeName="d" begin="7.8s" dur="6s" fill="freeze" calcMode="linear" keyTimes="0;0.2;0.467;0.6;0.733;0.867;1" values="M25 398 Q 36 432 30 462;M25 398 Q 40 404 46 410;M25 398 Q 40 404 46 410;M25 398 Q 36 432 30 462;M25 398 Q 36 432 30 462;M25 398 Q 40 404 46 410;M25 398 Q 40 404 46 410"/>
+        </path>
+        <circle id="girlFarHand" cx="30" cy="466" r="5.5" fill="#f1b996">
+          <animate attributeName="cx" begin="7.8s" dur="6s" fill="freeze" calcMode="linear" keyTimes="0;0.2;0.467;0.6;0.733;0.867;1" values="30;46;46;30;30;46;46"/>
+          <animate attributeName="cy" begin="7.8s" dur="6s" fill="freeze" calcMode="linear" keyTimes="0;0.2;0.467;0.6;0.733;0.867;1" values="466;410;410;466;466;410;410"/>
+        </circle>
+      </g>
+
+      <!-- tulip now in her hand -->
+      <g id="girlTulip" display="none" transform="translate(46,410) scale(1.1)">
+        <path d="M0 0 Q 2 -14 0 -30" stroke="#3c9a55" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+          <path d="M0 -6 Q -14 -14 -17 -32 Q -4 -22 0 -6 Z" fill="#4fb866"/>
+          <path d="M0 -10 Q 13 -18 15 -34 Q 4 -24 0 -10 Z" fill="#3aa35c"/>
+          <path d="M-11 -30 Q -12 -52 0 -57 Q 12 -52 11 -30 Q 0 -24 -11 -30 Z" fill="#ff8fb8"/>
+          <path d="M-11 -30 Q -14 -48 -4 -54 Q -2 -40 0 -30 Z" fill="#ff6fa3"/>
+          <path d="M11 -30 Q 14 -48 4 -54 Q 2 -40 0 -30 Z" fill="#ff6fa3"/>
+          <path d="M-6 -30 Q -7 -50 0 -59 Q 7 -50 6 -30 Q 0 -25 -6 -30 Z" fill="url(#tulip)"/>
+          <path d="M-3 -44 Q -4 -38 -2 -33" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".6" fill="none"/>
+      </g>
+
+      <!-- letter now in her hand -->
+      <g id="girlLetter" display="none" transform="translate(36,398) rotate(-8)">
+        <rect x="0" y="0" width="28" height="20" rx="2" fill="#fffdf6" stroke="#e8c8d8" stroke-width="1"/>
+        <path d="M0 0 L 14 11 L 28 0" stroke="#ff7aa8" stroke-width="1.5" fill="none"/>
+        <circle cx="14" cy="11" r="3" fill="#ff6fa3"/>
+      </g>
+
+      <rect x="-5" y="378" width="10" height="14" fill="#f1b996"/>
+      <g class="breathe">
+        <circle cx="0" cy="356" r="23" fill="url(#skin)"/>
+        <g class="hair b2">
+          <path d="M-25 352 Q -27 324 0 322 Q 27 324 25 352 Q 16 334 -2 338 Q -14 340 -25 352 Z" fill="#2a1a2b"/>
+          <path d="M-24 350 Q -28 344 -22 332 Q -14 340 -6 338 Z" fill="#2a1a2b"/>
+        </g>
+        <!-- hair clip (bow) -->
+        <g transform="translate(14,334) rotate(20)">
+          <path d="M0 0 L -9 -5 L -9 5 Z" fill="#ffd166"/>
+          <path d="M0 0 L 9 -5 L 9 5 Z" fill="#ffd166"/>
+          <circle r="2.4" fill="#ff5c8a"/>
+        </g>
+        <g id="girlEyes">
+          <ellipse class="eye" cx="-8" cy="357" rx="2.6" ry="3.2" fill="#2a1a2b"/>
+          <ellipse class="eye b2" cx="8" cy="357" rx="2.6" ry="3.2" fill="#2a1a2b"/>
+          <circle cx="-8" cy="355" r=".9" fill="#fff"/><circle cx="8" cy="355" r=".9" fill="#fff"/>
+        </g>
+        <g id="girlHappyEyes" display="none" stroke="#2a1a2b" stroke-width="2" fill="none" stroke-linecap="round">
+          <path d="M-11 358 Q -8 353 -5 358"/>
+          <path d="M5 358 Q 8 353 11 358"/>
+        </g>
+        <ellipse id="girlBlushL" cx="-14" cy="366" rx="4" ry="2.5" fill="#ff8fb0" opacity=".55"/>
+        <ellipse id="girlBlushR" cx="14" cy="366" rx="4" ry="2.5" fill="#ff8fb0" opacity=".55"/>
+        <path id="girlSmile" d="M-4 370 Q 0 374 4 370" stroke="#b8475f" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      </g>
+    </g>
+
+    <g id="hearts"></g>
+    <g class="bf">
+      <g class="bf-body">
+        <g class="bf-l"><ellipse cx="-6" cy="-3" rx="6.5" ry="8" fill="#ff8fd0" stroke="#fff" stroke-width=".6"/></g>
+        <g class="bf-r"><ellipse cx="6" cy="-3" rx="6.5" ry="8" fill="#ff8fd0" stroke="#fff" stroke-width=".6"/></g>
+        <ellipse cx="0" cy="0" rx="1.6" ry="6" fill="#4a2a3a"/>
+      </g>
+    </g>
+  </svg>
+
+  <svg class="dinner-scene" id="dinner" viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <rect width="360" height="640" fill="url(#sky)"/>
+    <circle cx="250" cy="312" r="44" fill="#ffc27a" opacity=".95"/>
+    <rect y="340" width="360" height="100" fill="url(#sea)"/>
+    <ellipse cx="60" cy="335" rx="110" ry="30" fill="#e9b7d9" opacity=".7"/>
+    <ellipse cx="300" cy="345" rx="120" ry="32" fill="#e9b7d9" opacity=".6"/>
+    <rect y="440" width="360" height="200" fill="#c9895a"/>
+    <path d="M0 470 H360 M0 500 H360 M0 530 H360 M0 560 H360 M0 590 H360 M0 620 H360" stroke="#b47447" stroke-width="1.5"/>
+
+    <!-- chair backs -->
+    <rect x="84" y="318" width="52" height="110" rx="14" fill="#8a4f3a"/>
+    <rect x="224" y="318" width="52" height="110" rx="14" fill="#8a4f3a"/>
+
+    <!-- girl (seated, left) -->
+    <path d="M88 400 Q 78 422 92 428" stroke="#ff9cc0" stroke-width="10" fill="none" stroke-linecap="round"/>
+    <path d="M132 400 Q 142 422 128 428" stroke="#ff9cc0" stroke-width="10" fill="none" stroke-linecap="round"/>
+    <path d="M86 392 Q 110 384 134 392 L 136 432 L 84 432 Z" fill="url(#pinkTop)"/>
+    <circle cx="110" cy="358" r="22" fill="url(#skin)"/>
+    <path d="M86 356 Q 84 326 110 324 Q 136 326 134 356 Q 124 340 110 342 Q 96 342 86 356 Z" fill="#2a1a2b"/>
+    <path d="M86 354 Q 80 382 92 392 L 92 360 Z" fill="#2a1a2b"/>
+    <path d="M134 354 Q 140 382 128 392 L 128 360 Z" fill="#2a1a2b"/>
+    <path d="M102 359 Q 105 355 108 359 M112 359 Q 115 355 118 359" stroke="#2a1a2b" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <ellipse cx="100" cy="368" rx="4" ry="2.5" fill="#ff8fb0" opacity=".8"/>
+    <ellipse cx="120" cy="368" rx="4" ry="2.5" fill="#ff8fb0" opacity=".8"/>
+    <path d="M102 370 Q 110 380 118 370" stroke="#b8475f" stroke-width="2" fill="none" stroke-linecap="round"/>
+
+    <!-- boy (seated, right) -->
+    <path d="M228 400 Q 218 422 232 428" stroke="#1f8f88" stroke-width="10" fill="none" stroke-linecap="round"/>
+    <path d="M272 400 Q 282 422 268 428" stroke="#1f8f88" stroke-width="10" fill="none" stroke-linecap="round"/>
+    <path d="M226 392 Q 250 384 274 392 L 276 432 L 224 432 Z" fill="url(#teal)"/>
+    <circle cx="250" cy="358" r="22" fill="url(#skin)"/>
+    <path d="M228 354 Q 228 330 250 328 Q 272 330 272 354 Q 262 342 250 344 Q 238 344 228 354 Z" fill="#2b1d17"/>
+    <ellipse cx="242" cy="358" rx="2.6" ry="3" fill="#2b1d17"/>
+    <ellipse cx="258" cy="358" rx="2.6" ry="3" fill="#2b1d17"/>
+    <ellipse cx="240" cy="368" rx="3.5" ry="2.2" fill="#ff8fb0" opacity=".5"/>
+    <ellipse cx="260" cy="368" rx="3.5" ry="2.2" fill="#ff8fb0" opacity=".5"/>
+    <path d="M242 370 Q 250 378 258 370" stroke="#8a4a3a" stroke-width="2" fill="none" stroke-linecap="round"/>
+
+    <!-- table with white cloth -->
+    <rect x="26" y="444" width="308" height="50" fill="#f3e9da"/>
+    <rect x="22" y="422" width="316" height="22" rx="3" fill="#fffaf2" stroke="#e8dcc8"/>
+
+    <!-- plates and glasses -->
+    <ellipse cx="108" cy="416" rx="22" ry="6" fill="#ffffff" stroke="#e0d4c4"/>
+    <ellipse cx="252" cy="416" rx="22" ry="6" fill="#ffffff" stroke="#e0d4c4"/>
+    <path d="M146 404 Q 146 418 152 418 Q 158 418 158 404 Z" fill="#ffd6e6" stroke="#f5b8cf" stroke-width=".8"/>
+    <line x1="152" y1="418" x2="152" y2="426" stroke="#e0d4c4" stroke-width="1.5"/>
+    <path d="M202 404 Q 202 418 208 418 Q 214 418 214 404 Z" fill="#ffd6e6" stroke="#f5b8cf" stroke-width=".8"/>
+    <line x1="208" y1="418" x2="208" y2="426" stroke="#e0d4c4" stroke-width="1.5"/>
+
+    <!-- candle with glow and flicker -->
+    <circle class="glow" cx="180" cy="378" r="30" fill="#ffcf70"/>
+    <ellipse cx="180" cy="424" rx="10" ry="3" fill="#d9b36c"/>
+    <rect x="174" y="384" width="12" height="36" rx="2" fill="#fff4d6"/>
+    <line x1="180" y1="384" x2="180" y2="381" stroke="#333" stroke-width="1"/>
+    <g class="flame">
+      <path d="M180 360 Q 186 372 180 381 Q 174 372 180 360 Z" fill="#ffb347"/>
+      <path d="M180 368 Q 183 375 180 381 Q 177 375 180 368 Z" fill="#fff3b0"/>
+    </g>
+
+    <!-- small vase with a tulip -->
+    <rect x="312" y="404" width="18" height="20" rx="4" fill="#e8a0bf"/>
+    <path d="M321 404 Q 318 390 321 378" stroke="#3c9a55" stroke-width="2" fill="none"/>
+    <path d="M321 382 Q 314 370 318 362 Q 322 368 321 382 Z" fill="#ff6fa3"/>
+  </svg>
+  <div id="endText">And they lived happily ever after 💕</div>
+  <div id="fx"></div>
+  <button id="openBtn" hidden>💌 Open letter</button>
+  <div id="letterCard">
+    <div class="paper">
+      <h3>For you 💌</h3>
+      <p id="letterText"></p>
+      <button id="closeBtn">Continue ➜</button>
+    </div>
+  </div>
+  <div class="hint">Tap anywhere for fireworks 🎆</div>
+</div>
+
+<script>
+  // ====== EDIT YOUR LETTER HERE ======
+  const LETTER_TEXT = `Hey cutie,
+
+Happy Letter Writing Day! 💌
+
+I'm not always good at saying things out loud, so I wanted to put them on paper for once.
+
+Every time you laugh at something silly, I end up smiling for no reason at all. You make ordinary days feel a little brighter, and I don't think you realise how much that means to me.
+
+Thank you for being patient with me, and for being exactly who you are. I'm really glad I get to have you in my life. 🥺
+
+Keep this letter somewhere safe, and read it again on a day you need a smile.
+
+Yours, always 💕`;
+  // ===================================
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const fx = document.getElementById('fx');
+  const heartsG = document.getElementById('hearts');
+  const colors = ['#ff6fa3', '#ffd166', '#7fd6ff', '#9bf6a3', '#c39bff', '#ffffff'];
+
+  // ----- Flock of birds -----
+  function birdMarkup(body) {
+    return `<g class="bobbing">
+      <path class="wing" d="M-2 0 Q -16 -18 -30 -8 Q -20 -2 -2 4 Z" fill="#fff" stroke="#9fd8ff" stroke-width=".8"/>
+      <path class="wing r" d="M2 0 Q 16 -18 30 -8 Q 20 -2 2 4 Z" fill="#fff" stroke="#9fd8ff" stroke-width=".8"/>
+      <path d="M-10 8 L -20 16 L -16 4 Z" fill="${body}"/>
+      <ellipse cx="0" cy="4" rx="11" ry="8" fill="${body}"/>
+      <ellipse cx="1" cy="7" rx="6" ry="4" fill="#fff"/>
+      <circle cx="9" cy="-3" r="7.5" fill="${body}"/>
+      <circle cx="11" cy="-4" r="1.8" fill="#222"/>
+      <circle cx="11.6" cy="-4.6" r=".6" fill="#fff"/>
+      <path d="M16 -3 L 21 -1 L 16 1 Z" fill="#ffb13b"/>
+      <circle cx="8" cy="0" r="1.6" fill="#ff9ab8" opacity=".7"/>
+    </g>`;
+  }
+  const palette = ['#7cc4ff', '#ffb3d1', '#ffe07a', '#9be7a0', '#c9a7ff'];
+  const flock = document.getElementById('flock');
+  const birdSpecs = [
+    { y: 120, s: .8,  dur: 13, delay: 0 },
+    { y: 165, s: 1.0, dur: 16, delay: 4 },
+    { y: 210, s: .7,  dur: 11, delay: 8 },
+    { y: 150, s: .9,  dur: 14, delay: 2 },
+    { y: 245, s: .85, dur: 12, delay: 6 },
+    { y: 100, s: .65, dur: 15, delay: 10 },
+    { y: 190, s: .75, dur: 17, delay: 1 },
+  ];
+  birdSpecs.forEach((b, i) => {
+    flock.insertAdjacentHTML('beforeend',
+      `<g transform="translate(0,${b.y})"><g class="flock-glide" style="animation-duration:${b.dur}s;animation-delay:-${b.delay}s">
+         <g transform="scale(${b.s})">${birdMarkup(palette[i % palette.length])}</g>
+       </g></g>`);
+  });
+
+  // ----- Boy walks in from far away, then stands -----
+  const boy = document.getElementById('boy');
+  const walkLegs = document.getElementById('walkLegs');
+  const restLegs = document.getElementById('restLegs');
+  const WALK_MS = 7000;
+  const t0 = performance.now();
+  const ease = p => p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+
+  function walkFrame(now) {
+    const p = Math.min(1, (now - t0) / WALK_MS), e = ease(p);
+    const X = 320 + (226 - 320) * e;          // comes in from the far right
+    const s = .3 + .7 * e;                    // grows as he gets closer
+    const F = 470 + 90 * e;                   // feet move down toward the grass
+    // small up-and-down bounce with each step while walking
+    const t = (now - t0) / 1000;
+    const bounce = p < 1 ? -3 * Math.abs(Math.sin(t * Math.PI * 2 / .9)) : 0;
+    boy.setAttribute('transform',
+      `translate(${X.toFixed(1)},${(F - 560 * s + bounce).toFixed(1)}) scale(${s.toFixed(3)})`);
+    if (p < 1) requestAnimationFrame(walkFrame);
+    else { walkLegs.style.display = 'none'; restLegs.style.display = 'inline'; }
+  }
+  requestAnimationFrame(walkFrame);
+
+  // ----- Letter handoff -----
+  setTimeout(() => {
+    document.getElementById('boyTulip').style.display = 'none';
+    document.getElementById('girlTulip').setAttribute('display', 'inline');
+  }, 9000);
+  // girl moves the tulip into her near hand so her far hand is free for the letter
+  setTimeout(() => {
+    const g = document.getElementById('girlTulip');
+    const from = [46, 410], to = [-30, 466], dur = 1000, st = performance.now();
+    const step = now => {
+      const p = Math.min(1, (now - st) / dur), e = ease(p);
+      const x = from[0] + (to[0] - from[0]) * e;
+      const y = from[1] + (to[1] - from[1]) * e - 40 * Math.sin(Math.PI * p);
+      g.setAttribute('transform', `translate(${x.toFixed(1)},${y.toFixed(1)}) scale(1.1)`);
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }, 10000);
+  setTimeout(() => {
+    document.getElementById('boyLetter').style.display = 'none';
+    document.getElementById('girlLetter').setAttribute('display', 'inline');
+  }, 12600);
+  setTimeout(() => { document.getElementById('openBtn').hidden = false; }, 13800);
+
+  // ----- Letter card (shows your text on the viewer's device) -----
+  const letterCard = document.getElementById('letterCard');
+  const letterText = document.getElementById('letterText');
+  let typing = null;
+  // Paper-unfold sound made in code (no audio file needed)
+  function playUnfold() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    const ctx = new AC();
+    const len = Math.floor(ctx.sampleRate * .6);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+    const src = ctx.createBufferSource();
+    const filt = ctx.createBiquadFilter();
+    filt.type = 'bandpass'; filt.frequency.value = 1800; filt.Q.value = .8;
+    src.buffer = buf; src.connect(filt).connect(ctx.destination); src.start();
+    // soft chime after the paper sound
+    [880, 1320].forEach((f, i) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(0, ctx.currentTime + .25 + i * .12);
+      g.gain.linearRampToValueAtTime(.12, ctx.currentTime + .28 + i * .12);
+      g.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + 1.2 + i * .12);
+      o.connect(g).connect(ctx.destination);
+      o.start(ctx.currentTime + .25 + i * .12); o.stop(ctx.currentTime + 1.3 + i * .12);
+    });
+  }
+
+  // Short keyboard "tick" for each typed character
+  let tickCtx = null;
+  function tick() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!tickCtx) tickCtx = new AC();
+    const o = tickCtx.createOscillator(), g = tickCtx.createGain();
+    o.type = 'square'; o.frequency.value = 2200;
+    g.gain.setValueAtTime(.025, tickCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001, tickCtx.currentTime + .02);
+    o.connect(g).connect(tickCtx.destination);
+    o.start(); o.stop(tickCtx.currentTime + .03);
+  }
+
+  // Confetti burst
+  function confetti() {
+    for (let i = 0; i < 60; i++) {
+      const c = document.createElement('div');
+      c.className = 'confetti';
+      c.style.left = Math.random() * 100 + '%';
+      c.style.background = colors[Math.floor(Math.random() * colors.length)];
+      c.style.animationDuration = (2.5 + Math.random() * 1.2) + 's';
+      c.style.animationDelay = (Math.random() * .6) + 's';
+      fx.appendChild(c);
+      setTimeout(() => c.remove(), 4500);
+    }
+  }
+
+  // Girl smiles with happy eyes when the letter opens
+  function girlHappy() {
+    document.getElementById('girlEyes').style.display = 'none';
+    document.getElementById('girlHappyEyes').style.display = 'inline';
+    document.getElementById('girlBlushL').setAttribute('opacity', '.9');
+    document.getElementById('girlBlushR').setAttribute('opacity', '.9');
+    document.getElementById('girlSmile').setAttribute('d', 'M-7 369 Q 0 381 7 369');
+  }
+
+  document.getElementById('openBtn').addEventListener('click', () => {
+    playUnfold();
+    confetti();
+    girlHappy();
+    letterCard.classList.add('show');
+    letterText.textContent = '';
+    let i = 0;
+    clearInterval(typing);
+    typing = setInterval(() => {
+      letterText.textContent += LETTER_TEXT[i++];
+      if (i % 2 === 0 && LETTER_TEXT[i - 1].trim()) tick();
+      if (i >= LETTER_TEXT.length) clearInterval(typing);
+    }, 35);
+  });
+  document.getElementById('closeBtn').addEventListener('click', () => {
+    clearInterval(typing);
+    letterCard.classList.remove('show');
+    document.getElementById('openBtn').hidden = true;
+    document.getElementById('dinner').classList.add('show');
+    setTimeout(() => document.getElementById('endText').classList.add('show'), 2200);
+    setTimeout(() => stage.classList.add('blur-on'), 2200);
+    setTimeout(finale, 4200);
+    setTimeout(stopMusic, MUSIC_STOP_MS);
+  });
+
+  // ----- Fireworks & hearts -----
+  function burst(x, y) {
+    for (let i = 0; i < 18; i++) {
+      const s = document.createElement('div');
+      s.className = 'spark';
+      const a = (Math.PI * 2 * i) / 18, d = 50 + Math.random() * 40;
+      s.style.left = x + 'px'; s.style.top = y + 'px';
+      s.style.background = colors[Math.floor(Math.random() * colors.length)];
+      s.style.setProperty('--dx', Math.cos(a) * d + 'px');
+      s.style.setProperty('--dy', Math.sin(a) * d + 'px');
+      s.style.animation = 'burst .9s ease-out forwards';
+      fx.appendChild(s);
+      setTimeout(() => s.remove(), 950);
+    }
+  }
+  // Low thump for the fireworks
+  function boom() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    const ctx = new AC();
+    const len = Math.floor(ctx.sampleRate * 1.2);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2);
+    const src = ctx.createBufferSource();
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.value = 420;
+    const g = ctx.createGain(); g.gain.value = .6;
+    src.buffer = buf; src.connect(lp).connect(g).connect(ctx.destination); src.start();
+  }
+
+  // Bigger, brighter burst for the finale
+  function bigBurst(x, y) {
+    for (let i = 0; i < 36; i++) {
+      const s = document.createElement('div');
+      s.className = 'spark';
+      const a = (Math.PI * 2 * i) / 36 + Math.random() * .1;
+      const d = 70 + Math.random() * 70;
+      const size = 4 + Math.random() * 4;
+      s.style.width = size + 'px'; s.style.height = size + 'px';
+      s.style.left = x + 'px'; s.style.top = y + 'px';
+      s.style.background = colors[Math.floor(Math.random() * colors.length)];
+      s.style.boxShadow = '0 0 8px currentColor';
+      s.style.setProperty('--dx', Math.cos(a) * d + 'px');
+      s.style.setProperty('--dy', Math.sin(a) * d + 'px');
+      s.style.animation = 'burst 1.3s ease-out forwards';
+      fx.appendChild(s);
+      setTimeout(() => s.remove(), 1400);
+    }
+  }
+
+  // Rocket rises, then bursts
+  function rocket() {
+    const r = stage.getBoundingClientRect();
+    const x = r.width * (0.15 + Math.random() * 0.7);
+    const top = r.height * (0.08 + Math.random() * 0.22);
+    const rk = document.createElement('div');
+    rk.className = 'rocket';
+    rk.style.left = x + 'px';
+    rk.style.top = r.height + 'px';
+    rk.style.setProperty('--h', -(r.height - top) + 'px');
+    fx.appendChild(rk);
+    setTimeout(() => { rk.remove(); bigBurst(x, top); boom(); }, 1000);
+  }
+
+  // Finale: a series of rockets over about five seconds
+  function finale() {
+    for (let i = 0; i < 9; i++) setTimeout(rocket, i * 550 + Math.random() * 250);
+  }
+
+  function spawnHeart() {
+    const h = document.createElementNS(NS, 'text');
+    h.setAttribute('x', 150 + Math.random() * 30);
+    h.setAttribute('y', 300);
+    h.setAttribute('font-size', 18);
+    h.setAttribute('class', 'heart');
+    h.textContent = '💖';
+    heartsG.appendChild(h);
+    setTimeout(() => h.remove(), 3100);
+  }
+  // ----- Background music (your own file, placed next to this HTML) -----
+  const MUSIC_FILE = 'music.mp3';
+  const MUSIC_START = 70;       // seconds: where the best part begins
+  const MUSIC_END = 100;        // seconds: loop back to MUSIC_START at this point
+  const MUSIC_STOP_MS = 13000;  // ms after "Continue" when the finale is over
+  const bgMusic = new Audio(MUSIC_FILE);
+  bgMusic.volume = .6;
+  bgMusic.addEventListener('timeupdate', () => {
+    if (bgMusic.currentTime >= MUSIC_END) bgMusic.currentTime = MUSIC_START;
+  });
+  let musicStarted = false;
+  function startMusic() {
+    if (musicStarted) return;
+    musicStarted = true;
+    bgMusic.currentTime = MUSIC_START;
+    bgMusic.play().catch(() => {});
+  }
+  function stopMusic() {
+    let v = bgMusic.volume;
+    const iv = setInterval(() => {
+      v -= .05;
+      if (v <= 0) { bgMusic.pause(); clearInterval(iv); }
+      else bgMusic.volume = v;
+    }, 150);
+  }
+
+  const stage = document.getElementById('stage');
+  stage.addEventListener('pointerdown', startMusic);
+  stage.addEventListener('click', e => {
+    if (e.target.closest('#openBtn, #letterCard')) return;
+    const r = stage.getBoundingClientRect();
+    burst(e.clientX - r.left, e.clientY - r.top);
+  });
+  setInterval(() => {
+    const r = stage.getBoundingClientRect();
+    burst(r.width * (0.2 + Math.random() * 0.6), r.height * (0.12 + Math.random() * 0.25));
+  }, 2400);
+  setInterval(spawnHeart, 1400);
+</script>
+</body>
+</html>
